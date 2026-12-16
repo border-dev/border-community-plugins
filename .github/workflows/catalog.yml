@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: border-dev/border-community-mirror
-          ref: e8f34666213da1f5dc4a748857528d47fb98345c
+          ref: 513944ad403df4b435b7426f6ed482527c5ab1b3
           path: _engine
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -123,7 +123,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: border-dev/border-community-mirror
-          ref: e8f34666213da1f5dc4a748857528d47fb98345c
+          ref: 513944ad403df4b435b7426f6ed482527c5ab1b3
           path: _engine
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -169,7 +169,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: border-dev/border-community-mirror
-          ref: e8f34666213da1f5dc4a748857528d47fb98345c
+          ref: 513944ad403df4b435b7426f6ed482527c5ab1b3
           path: _engine
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -209,7 +209,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: border-dev/border-community-mirror
-          ref: e8f34666213da1f5dc4a748857528d47fb98345c
+          ref: 513944ad403df4b435b7426f6ed482527c5ab1b3
           path: _engine
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
