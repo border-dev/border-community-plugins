@@ -1,6 +1,12 @@
 # Operations
 
-Operational notes for the community catalog workflow (`catalog.yml`). The intake, budgets and activation procedure live in [unity-community-mirror OPERATIONS.md](https://github.com/orbty-ai/unity-community-mirror/blob/main/OPERATIONS.md).
+Operational notes for the community catalog workflow (`catalog.yml`). The intake, budgets and activation procedure live in [border-community-mirror OPERATIONS.md](https://github.com/border-dev/border-community-mirror/blob/main/OPERATIONS.md).
+
+## Border naming
+
+This repository is `border-dev/border-community-plugins`; its engine is `border-dev/border-community-mirror`. The generated indexes are `border-catalog.json` and `border-marketplace.json` (no `unity-*` alias is read or written). Workflow jobs run on `blacksmith-2vcpu-ubuntu-2404`. The entries below are a historical record: the observed runs, repositories (`unity-community-plugins`, `unity-community-mirror`, `orbty-ai/unity`) and commits keep the names they had when they were recorded, and the engine pin commit is unchanged by the rename.
+
+**Pending engine pin for the renamed paths.** The engine pin `7b891879…` predates the rename; this workflow at that pin staged `unity-catalog.json` / `unity-marketplace.json` after `catalog.mjs` and fed `unity-catalog.json` to `verification.mjs`, so the pinned engine is expected to use the old names (not verified here: the mirror is outside this scope). Before this workflow is enabled again, all four engine references must move to a `border-community-mirror` commit that uses the `border-*` file names; until then a run would fail at `git add border-catalog.json`. The workflow stays disabled.
 
 ## Known failure mode: dispatched runs that never plan (observed 2026-12-05/06)
 
@@ -30,7 +36,7 @@ Counts (2026-12-06T06:10Z): **3 in `unity-community-plugins`** (F01, F02, F09: 4
 
 **Detection.** A run of these workflows with no job **10 minutes** after creation is frozen (`gh api repos/<owner>/<repo>/actions/runs/<id>/jobs --jq .total_count` returns 0, `status` is `queued`). Generation and validation jobs have 5–20 minute timeouts, so a healthy run has jobs within a minute. Do not treat a frozen dispatch as a pass or as a failure of the code under test: dispatch a new run and record both ids.
 
-**When the robots are turned on.** Enabling a workflow is not enough. For **each** workflow (`mirror.yml` in unity-community-mirror, `catalog.yml` here), confirm that the **first scheduled run actually starts (has jobs) and completes**. Until it does, the robots are **not** on: a schedule that only creates frozen runs silently stops intake, the catalog and revocation publishing. If the first scheduled run freezes, disable the workflow, record the run id here, and escalate to the owner.
+**When the robots are turned on.** Enabling a workflow is not enough. For **each** workflow (`mirror.yml` in border-community-mirror, `catalog.yml` here), confirm that the **first scheduled run actually starts (has jobs) and completes**. Until it does, the robots are **not** on: a schedule that only creates frozen runs silently stops intake, the catalog and revocation publishing. If the first scheduled run freezes, disable the workflow, record the run id here, and escalate to the owner.
 
 **Activation checklist: pending vendor pin.** Branch `align/mirror-b0c6452` moves the catalog's four engine pins from `1b84a61` (vendor of orbty-ai/unity `85935057`) to the community mirror's main `b0c64527dd6600b0c4cd8efdd4b1406e4689d2f4` (vendor files equal to orbty-ai/unity main `e82298cb`, agnostic scripts). It supersedes `align/mirror-8c14919`. Locally, with both pins: `catalog.mjs` generation reproduces main's six generated files byte for byte (from `last-snapshot.json` and from the live mirror snapshot), `verification.test.mjs` passes 7/7 and the verification plan selects nothing (empty catalog). The new engine has a new verifier fingerprint, so the first run after activation plans a full installation review (zero entries today). That is not a substitute for a green run: it lands on main only after a **green** `workflow_dispatch` dry run of `catalog.yml` on that branch, which needs the workflow enabled (owner decision; dispatches into these repositories have frozen, see above).
 

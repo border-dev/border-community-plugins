@@ -22,7 +22,7 @@ permissions:
   actions: read
 jobs:
   generate:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 5
     outputs:
       idle: ${{ steps.busy.outputs.idle }}
@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: orbty-ai/unity-community-mirror
+          repository: border-dev/border-community-mirror
           ref: 7b891879b4921578355924419c0aa45b34be9593
           path: _engine
           persist-credentials: false
@@ -51,9 +51,9 @@ jobs:
         if: steps.busy.outputs.idle == 'true'
         run: |
           node _engine/scripts/catalog.mjs
-          git config user.name 'Unity Intake'
-          git config user.email 'unity-intake@users.noreply.github.com'
-          git add unity-catalog.json unity-marketplace.json identities.json releases.lock.json status.json directory.json last-snapshot.json
+          git config user.name 'Border Intake'
+          git config user.email 'border-intake@users.noreply.github.com'
+          git add border-catalog.json border-marketplace.json identities.json releases.lock.json status.json directory.json last-snapshot.json
           if git diff --cached --quiet; then
             echo changed=false >> "$GITHUB_OUTPUT"
           else
@@ -74,7 +74,7 @@ jobs:
       cancel-in-progress: false
     needs: generate
     if: needs.generate.outputs.changed == 'true' && needs.generate.outputs.idle == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false))
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 5
     permissions:
       contents: write
@@ -93,15 +93,15 @@ jobs:
           git fetch /tmp/validated/catalog.bundle HEAD
           git merge-base --is-ancestor HEAD FETCH_HEAD
           while IFS= read -r -d "" file; do
-            case "$file" in unity-catalog.json|unity-marketplace.json|identities.json|releases.lock.json|status.json|directory.json|last-snapshot.json) ;; *) echo "Unexpected publication path"; exit 1;; esac
+            case "$file" in border-catalog.json|border-marketplace.json|identities.json|releases.lock.json|status.json|directory.json|last-snapshot.json) ;; *) echo "Unexpected publication path"; exit 1;; esac
           done < <(git diff --name-only -z HEAD FETCH_HEAD)
           git diff --binary HEAD FETCH_HEAD > /tmp/catalog.patch
           source_message=$(git log -1 --format=%s FETCH_HEAD)
           git fetch origin main
           git checkout --detach FETCH_HEAD
           git apply --3way /tmp/catalog.patch || test ! -s /tmp/catalog.patch
-          git config user.name 'Unity Intake'
-          git config user.email 'unity-intake@users.noreply.github.com'
+          git config user.name 'Border Intake'
+          git config user.email 'border-intake@users.noreply.github.com'
           if ! git diff --cached --quiet; then git commit -m "$source_message"; fi
           gh auth setup-git
           git push origin HEAD:main
@@ -110,7 +110,7 @@ jobs:
   plan_verification:
     needs: generate
     if: needs.generate.outputs.idle == 'true'
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 5
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -122,7 +122,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: orbty-ai/unity-community-mirror
+          repository: border-dev/border-community-mirror
           ref: 7b891879b4921578355924419c0aa45b34be9593
           path: _engine
           persist-credentials: false
@@ -139,7 +139,7 @@ jobs:
       - if: needs.generate.outputs.changed == 'true'
         run: |
           git fetch /tmp/generated/catalog.bundle HEAD
-          git show FETCH_HEAD:unity-catalog.json > unity-catalog.json
+          git show FETCH_HEAD:border-catalog.json > border-catalog.json
           git show FETCH_HEAD:releases.lock.json > releases.lock.json
       - id: plan
         run: node _engine/scripts/verification.mjs
@@ -157,7 +157,7 @@ jobs:
       cancel-in-progress: false
     needs: plan_verification
     if: needs.plan_verification.outputs.selected != '0'
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -168,7 +168,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: orbty-ai/unity-community-mirror
+          repository: border-dev/border-community-mirror
           ref: 7b891879b4921578355924419c0aa45b34be9593
           path: _engine
           persist-credentials: false
@@ -198,7 +198,7 @@ jobs:
       cancel-in-progress: false
     needs: [generate, plan_verification, verify_installation, publish]
     if: always() && needs.plan_verification.outputs.persist == 'true' && needs.plan_verification.result == 'success' && github.ref == 'refs/heads/main' && (needs.publish.result == 'success' || github.event_name == 'push' || (needs.generate.outputs.changed == 'false' && (github.event_name == 'schedule' || inputs.dry_run == false)))
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 5
     permissions:
       contents: write
@@ -208,7 +208,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: orbty-ai/unity-community-mirror
+          repository: border-dev/border-community-mirror
           ref: 7b891879b4921578355924419c0aa45b34be9593
           path: _engine
           persist-credentials: false
@@ -230,8 +230,8 @@ jobs:
           git checkout --detach FETCH_HEAD
           mkdir -p /tmp/proofs
           node _engine/scripts/verification.mjs merge
-          git config user.name 'Unity Verification'
-          git config user.email 'unity-intake@users.noreply.github.com'
+          git config user.name 'Border Verification'
+          git config user.email 'border-intake@users.noreply.github.com'
           git add verification-records.json
           if ! git diff --cached --quiet; then git commit -m 'Record bounded installation proofs'; fi
           gh auth setup-git
